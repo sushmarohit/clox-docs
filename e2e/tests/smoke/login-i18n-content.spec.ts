@@ -74,6 +74,6 @@ test.describe('Smoke — multi-lingual (EN / HI)', () => {
     expect(hi.tagline).not.toEqual(en.tagline);
     expect(hi.signOut).not.toEqual(en.signOut);
     expect(hi.nav.leads).not.toEqual(en.nav.leads);
-    expect(hi.admin.loginTitle).not.toEqual(en.admin.loginTitle);
+    expect(hi.signIn).not.toEqual(en.signIn);
   });
 });
