@@ -19,7 +19,7 @@ function flatten(obj, prefix = '', out = {}) {
     if (value && typeof value === 'object' && !Array.isArray(value)) {
       flatten(value, next, out);
     } else {
-      out[next] = true;
+      out[next] = value;
     }
   }
   return out;
@@ -44,8 +44,25 @@ function loadMerged(locale) {
 }
 
 const en = loadMerged('en');
-const enKeys = Object.keys(flatten(en.merged)).sort();
+const enFlat = flatten(en.merged);
+const enKeys = Object.keys(enFlat).sort();
 let failed = false;
+
+const RAW_JS_TEMPLATE_RE = /\$\{(?!\{)/;
+for (const locale of locales) {
+  const flat = locale === 'en' ? enFlat : flatten(loadMerged(locale).merged);
+  const bad = Object.entries(flat)
+    .filter(([, val]) => typeof val === 'string' && RAW_JS_TEMPLATE_RE.test(val))
+    .map(([k]) => k);
+  if (bad.length) {
+    failed = true;
+    console.error(
+      `[i18n-parity] ${locale}: ${bad.length} value(s) contain raw JS \${...} instead of i18next {{...}}:`,
+      bad.slice(0, 20).join(', '),
+      bad.length > 20 ? '…' : '',
+    );
+  }
+}
 
 for (const locale of locales.filter((l) => l !== 'en')) {
   const { merged, files } = loadMerged(locale);
