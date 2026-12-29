@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { LegalPage } from '@/components/legal-page';
-import { getDictionary, isAppLocale, type AppLocale } from '@/locales';
+import { CloxTemplatePage } from '@/components/site/clox-template-page';
+import { renderSiteTemplate } from '@/components/site/load-template';
+import { isAppLocale, type AppLocale } from '@/locales';
 import { buildJsonLd, buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({
@@ -22,9 +23,8 @@ export default async function Page({
   const { locale: raw } = await params;
   if (!isAppLocale(raw)) notFound();
   const locale = raw as AppLocale;
-  const t = getDictionary(locale);
   const jsonLd = buildJsonLd(locale, 'terms');
-  const terms = t.legal.terms;
+  const html = renderSiteTemplate('terms', locale);
 
   return (
     <>
@@ -32,13 +32,7 @@ export default async function Page({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <LegalPage
-        title={t.terms}
-        phase={t.legal.phase}
-        meta={terms.meta}
-        intro={terms.intro}
-        sections={terms.sections}
-      />
+      <CloxTemplatePage html={html} locale={locale} pageKey="terms" />
     </>
   );
 }

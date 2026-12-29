@@ -78,8 +78,6 @@ export default async function FairPricingPage({
             <div className="mt-10 flex flex-wrap gap-3">
               <a
                 href={portalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="rounded-lg bg-[#FD5523] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#e24717]"
               >
                 Open Operations Portal

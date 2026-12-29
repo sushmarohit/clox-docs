@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { AppLocale } from '@/locales';
+import { getSiteCopy } from './copy';
 import { getPortalLoginUrl } from './site-config';
 import { SiteHeader } from './site-header';
 import { SiteFooter } from './site-footer';
@@ -57,7 +58,7 @@ export function PageHero({
       <div className="relative mx-auto max-w-[1280px] px-5 sm:px-6">
         <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs font-medium text-slate-300">
           <Link href={`/${locale}`} className="transition hover:text-[#FD5523]">
-            Home
+            {getSiteCopy(locale).nav.home}
           </Link>
           <span>/</span>
           <span className="text-[#FD5523]">{breadcrumb}</span>

@@ -2,6 +2,12 @@
 
 import { useEffect, useState } from 'react';
 
+function isStagingHost(): boolean {
+  if (process.env.NEXT_PUBLIC_NOINDEX === 'true') return true;
+  if (typeof window === 'undefined') return false;
+  return /^(staging|preview|beta|dev)\./i.test(window.location.hostname);
+}
+
 export function PwaRegister() {
   const [updateReady, setUpdateReady] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<{
@@ -10,6 +16,26 @@ export function PwaRegister() {
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+
+    // On staging/preview subdomains, unregister any stale service workers and clear
+    // precache entries so QA and client reviewers always see the latest deployed UI.
+    if (isStagingHost()) {
+      void navigator.serviceWorker
+        .getRegistrations()
+        .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+        .catch(() => {});
+      if ('caches' in window) {
+        void caches
+          .keys()
+          .then((keys) =>
+            Promise.all(
+              keys.filter((k) => k.includes('serwist')).map((k) => caches.delete(k)),
+            ),
+          )
+          .catch(() => {});
+      }
+      return;
+    }
 
     void navigator.serviceWorker
       .register('/sw.js', { scope: '/', updateViaCache: 'none' })
@@ -40,11 +66,11 @@ export function PwaRegister() {
   if (!updateReady && !deferredPrompt) return null;
 
   return (
-    <div className="pointer-events-none fixed bottom-4 left-4 z-40 flex max-w-sm flex-col gap-2">
+    <div className="pointer-events-none fixed left-1/2 top-24 z-50 flex -translate-x-1/2 flex-wrap items-center justify-center gap-2">
       {deferredPrompt ? (
         <button
           type="button"
-          className="pointer-events-auto rounded-full bg-clox-orange px-4 py-2 text-sm font-semibold text-white shadow-lg"
+          className="pointer-events-auto rounded-full bg-[#FD5523] px-4 py-2 text-xs font-semibold text-white shadow-xl"
           onClick={async () => {
             await deferredPrompt.prompt();
             setDeferredPrompt(null);
@@ -56,7 +82,7 @@ export function PwaRegister() {
       {updateReady ? (
         <button
           type="button"
-          className="pointer-events-auto rounded-full border border-white/30 bg-clox-navy px-4 py-2 text-sm font-semibold text-white shadow-lg"
+          className="pointer-events-auto rounded-full border border-white/25 bg-[#020E28] px-4 py-2 text-xs font-semibold text-white shadow-xl"
           onClick={() => window.location.reload()}
         >
           Update available — reload

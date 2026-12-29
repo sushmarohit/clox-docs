@@ -62,14 +62,14 @@ async function* mockStream(messages: ChatMessage[]): AsyncIterable<string> {
       `Helpful page: ${top.path}`,
       extras ? `Also related:\n${extras}` : '',
       '',
-      'I only use approved CLOX site content and will not collect personal details. Use the form on that page to register.',
+      'I only use approved CLOX site content and will not collect personal details. Use the Contact page or Operations Portal to get started.',
     ]
       .filter(Boolean)
       .join('\n');
   } else {
     answer = [
       `I could not match “${query || 'your question'}” to a specific approved passage.`,
-      `Try the Pre-launch registry (${localePrefix}/registry) for senders/carriers, or Partner EOI (${localePrefix}/partner/eoi) for territory partners.`,
+      `Explore our Marketplace (${localePrefix}/marketplace), Fleet Management (${localePrefix}/fleet-management), Contact (${localePrefix}/contact), or Partner With Us (${localePrefix}/partner/eoi).`,
       'Privacy and Terms are linked in the site footer.',
     ].join(' ');
   }

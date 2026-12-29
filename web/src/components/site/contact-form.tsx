@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import type { AppLocale } from '@/locales';
+import { getSiteCopy } from './copy';
 
 type ContactFormProps = {
   locale: AppLocale;
@@ -35,6 +36,7 @@ const INITIAL: FormState = {
 };
 
 export function ContactEnquiryForm({ locale, compact = false }: ContactFormProps) {
+  const cf = getSiteCopy(locale).contactForm;
   const [form, setForm] = useState<FormState>(INITIAL);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,14 +67,14 @@ export function ContactEnquiryForm({ locale, compact = false }: ContactFormProps
       };
 
       if (!res.ok) {
-        setError(data.detail || data.message || 'Could not submit your enquiry. Please check your details and try again.');
+        setError(data.detail || data.message || cf.genericError);
         return;
       }
 
       setSubmittedId(data.id || 'RECEIVED');
       setForm(INITIAL);
     } catch {
-      setError('Network error while sending your enquiry. Please try again or call +61 452 373 335.');
+      setError(cf.networkError);
     } finally {
       setSubmitting(false);
     }
@@ -88,10 +90,8 @@ export function ContactEnquiryForm({ locale, compact = false }: ContactFormProps
             </svg>
           </span>
           <div>
-            <h3 className="font-display text-xl font-bold">Enquiry received</h3>
-            <p className="text-sm text-emerald-800">
-              Thank you — our CLOX team will respond within one business day.
-            </p>
+            <h3 className="font-display text-xl font-bold">{cf.receivedTitle}</h3>
+            <p className="text-sm text-emerald-800">{cf.receivedBody}</p>
           </div>
         </div>
         <button
@@ -99,7 +99,7 @@ export function ContactEnquiryForm({ locale, compact = false }: ContactFormProps
           onClick={() => setSubmittedId(null)}
           className="mt-5 rounded-lg border border-emerald-700/30 bg-white px-4 py-2 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-100"
         >
-          Send another enquiry
+          {cf.sendAnother}
         </button>
       </div>
     );
@@ -107,7 +107,6 @@ export function ContactEnquiryForm({ locale, compact = false }: ContactFormProps
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      {/* Honeypot */}
       <input
         type="text"
         name="website"
@@ -122,7 +121,7 @@ export function ContactEnquiryForm({ locale, compact = false }: ContactFormProps
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
-            Full Name *
+            {cf.fullName}
           </label>
           <input
             type="text"
@@ -135,7 +134,7 @@ export function ContactEnquiryForm({ locale, compact = false }: ContactFormProps
         </div>
         <div>
           <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
-            Company / Fleet Name *
+            {cf.companyName}
           </label>
           <input
             type="text"
@@ -151,7 +150,7 @@ export function ContactEnquiryForm({ locale, compact = false }: ContactFormProps
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
-            Work Email *
+            {cf.workEmail}
           </label>
           <input
             type="email"
@@ -164,7 +163,7 @@ export function ContactEnquiryForm({ locale, compact = false }: ContactFormProps
         </div>
         <div>
           <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
-            Phone (AU) *
+            {cf.phone}
           </label>
           <input
             type="tel"
@@ -180,7 +179,7 @@ export function ContactEnquiryForm({ locale, compact = false }: ContactFormProps
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
-            I am enquiring as *
+            {cf.enquiringAs}
           </label>
           <select
             value={form.enquiryType}
@@ -192,15 +191,15 @@ export function ContactEnquiryForm({ locale, compact = false }: ContactFormProps
             }
             className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#FD5523] focus:ring-2 focus:ring-[#FD5523]/20"
           >
-            <option value="sender">Corporate Sender / Book a Load</option>
-            <option value="carrier">Transport Carrier / Operator</option>
-            <option value="fleet">Fleet Management Platform</option>
-            <option value="general">General / Partnership Enquiry</option>
+            <option value="sender">{cf.optSender}</option>
+            <option value="carrier">{cf.optCarrier}</option>
+            <option value="fleet">{cf.optFleet}</option>
+            <option value="general">{cf.optGeneral}</option>
           </select>
         </div>
         <div>
           <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
-            ABN (optional)
+            {cf.abnOptional}
           </label>
           <input
             type="text"
@@ -216,7 +215,7 @@ export function ContactEnquiryForm({ locale, compact = false }: ContactFormProps
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
-              Pickup Suburb / City
+              {cf.pickupCity}
             </label>
             <input
               type="text"
@@ -228,7 +227,7 @@ export function ContactEnquiryForm({ locale, compact = false }: ContactFormProps
           </div>
           <div>
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
-              Delivery Suburb / City
+              {cf.deliveryCity}
             </label>
             <input
               type="text"
@@ -243,14 +242,14 @@ export function ContactEnquiryForm({ locale, compact = false }: ContactFormProps
 
       <div>
         <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
-          Load or Enquiry Details *
+          {cf.details}
         </label>
         <textarea
           rows={compact ? 3 : 4}
           required
           value={form.message}
           onChange={(e) => setForm({ ...form, message: e.target.value })}
-          placeholder="Tell us about your vehicle class, freight type, fleet size, or questions..."
+          placeholder={cf.detailsPlaceholder}
           className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#FD5523] focus:ring-2 focus:ring-[#FD5523]/20"
         />
       </div>
@@ -264,9 +263,9 @@ export function ContactEnquiryForm({ locale, compact = false }: ContactFormProps
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#FD5523] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#FD5523]/25 transition hover:bg-[#e24717] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FD5523] px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-[#FD5523]/25 transition hover:bg-[#e24717] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
       >
-        {submitting ? 'Sending enquiry...' : 'Submit Enquiry'}
+        {submitting ? cf.submitting : cf.submit}
       </button>
     </form>
   );

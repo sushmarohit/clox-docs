@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { AppLocale } from '@/locales';
+import { getSiteCopy } from './copy';
 import { SITE_CONTACT } from './site-config';
 import { FloatingSiteActions } from './floating-actions';
 
@@ -11,6 +12,8 @@ type SiteFooterProps = {
 
 export function SiteFooter({ locale, portalUrl }: SiteFooterProps) {
   const prefix = `/${locale}`;
+  const copy = getSiteCopy(locale);
+  const f = copy.footer;
   const year = new Date().getFullYear();
 
   return (
@@ -36,11 +39,7 @@ export function SiteFooter({ locale, portalUrl }: SiteFooterProps) {
                   className="h-10 w-auto"
                 />
               </Link>
-              <p className="font-body text-sm leading-relaxed text-slate-300">
-                Australia&apos;s digital full-load freight marketplace connecting corporate
-                senders directly with vetted heavy-vehicle operators and modern fleet
-                management tools.
-              </p>
+              <p className="font-body text-sm leading-relaxed text-slate-300">{f.tagline}</p>
               <div className="flex items-center gap-3 pt-1">
                 <a
                   href={SITE_CONTACT.socials.linkedin}
@@ -81,66 +80,61 @@ export function SiteFooter({ locale, portalUrl }: SiteFooterProps) {
             {/* Services */}
             <div>
               <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">
-                Services
+                {f.servicesHeading}
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
                 <li>
                   <Link href={`${prefix}/marketplace`} className="transition hover:text-[#FD5523]">
-                    Freight Marketplace
+                    {f.freightMarketplace}
                   </Link>
                 </li>
                 <li>
                   <Link href={`${prefix}/fleet-management`} className="transition hover:text-[#FD5523]">
-                    Fleet Management
+                    {f.fleetManagement}
                   </Link>
                 </li>
                 <li>
                   <Link href={`${prefix}/how-it-works`} className="transition hover:text-[#FD5523]">
-                    How CLOX Works
+                    {f.howCloxWorks}
                   </Link>
                 </li>
                 <li>
                   <Link href={`${prefix}/fair-pricing`} className="transition hover:text-[#FD5523]">
-                    Fair Pricing &amp; Transparency
+                    {f.fairPricing}
                   </Link>
                 </li>
                 <li>
-                  <a
-                    href={portalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="transition hover:text-[#FD5523]"
-                  >
-                    Operations Portal Login
+                  <a href={portalUrl} className="transition hover:text-[#FD5523]">
+                    {f.portalLogin}
                   </a>
                 </li>
               </ul>
             </div>
 
-            {/* Company & Partners */}
+            {/* Company */}
             <div>
               <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">
-                Company
+                {f.companyHeading}
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
                 <li>
                   <Link href={`${prefix}/about`} className="transition hover:text-[#FD5523]">
-                    About Us
+                    {f.aboutUs}
                   </Link>
                 </li>
                 <li>
                   <Link href={`${prefix}/faq`} className="transition hover:text-[#FD5523]">
-                    Frequently Asked Questions
+                    {f.faqFull}
                   </Link>
                 </li>
                 <li>
                   <Link href={`${prefix}/contact`} className="transition hover:text-[#FD5523]">
-                    Contact &amp; Enquiries
+                    {f.contactEnquiries}
                   </Link>
                 </li>
                 <li>
                   <Link href={`${prefix}/partner/eoi`} className="transition hover:text-[#FD5523]">
-                    Partner With Us
+                    {f.partnerWithUs}
                   </Link>
                 </li>
               </ul>
@@ -149,7 +143,7 @@ export function SiteFooter({ locale, portalUrl }: SiteFooterProps) {
             {/* Contact */}
             <div>
               <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">
-                Get in Touch
+                {f.touchHeading}
               </h3>
               <ul className="mt-4 space-y-3 text-sm text-slate-300">
                 <li>
@@ -172,24 +166,23 @@ export function SiteFooter({ locale, portalUrl }: SiteFooterProps) {
             <div className="flex flex-col items-center justify-between gap-3 text-center text-xs sm:flex-row sm:text-left">
               <p className="font-medium text-white/95">
                 © {year} {SITE_CONTACT.legalEntity} trading as {SITE_CONTACT.tradingName} (ABN{' '}
-                {SITE_CONTACT.abn}). All rights reserved.
+                {SITE_CONTACT.abn}). {f.rightsReserved}
               </p>
               <div className="flex items-center gap-5 font-semibold">
                 <Link href={`${prefix}/privacy`} className="text-white/95 underline-offset-4 hover:underline">
-                  Privacy Policy
+                  {f.privacy}
                 </Link>
                 <Link href={`${prefix}/terms`} className="text-white/95 underline-offset-4 hover:underline">
-                  Terms &amp; Conditions
+                  {f.terms}
                 </Link>
               </div>
             </div>
           </div>
-          {/* Bottom clearance so fixed Call Us / Ask CLOX pills never overlap copyright links */}
           <div className="h-14" aria-hidden="true" />
         </div>
       </footer>
 
-      <FloatingSiteActions />
+      <FloatingSiteActions callLabel={copy.nav.callUs} />
     </>
   );
 }

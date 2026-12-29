@@ -4,84 +4,10 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { AppLocale } from '@/locales';
-import {
-  FAQ_ITEMS,
-  JOURNEY_STEPS,
-  SITE_CONTACT,
-  VEHICLE_CLASSES,
-} from './site-config';
+import { getSiteCopy } from './copy';
+import { SITE_CONTACT, VEHICLE_CLASSES } from './site-config';
 import { ContactEnquiryForm } from './contact-form';
 import { RevealOnScroll } from './reveal-on-scroll';
-
-const MARQUEE_ITEMS = [
-  { text: 'Full Truckload Freight', outline: false },
-  { text: 'Protected Upfront Payments', outline: true },
-  { text: 'Heavy Haulage & Oversize', outline: false },
-  { text: 'Transparent Carrier Bidding', outline: true },
-  { text: 'Fleet Management Suite', outline: false },
-  { text: 'Vetted Australian Operators', outline: true },
-] as const;
-
-const METRICS = [
-  { value: '4×', label: 'Faster Dispatch' },
-  { value: '0', label: 'Manual Broker Errors' },
-  { value: '100%', label: 'Upfront Payment Protection' },
-  { value: '24/7', label: 'Live Milestone Visibility' },
-] as const;
-
-const HERO_SLIDES = [
-  {
-    eyebrow: 'Full-Load Road Freight · Australia',
-    title: 'AUSTRALIA’S DIGITAL FULL-LOAD FREIGHT MARKETPLACE',
-    subtitle:
-      'Post a full load, compare transparent bids from vetted heavy-vehicle operators, and track every kilometre with Protected Upfront Payments.',
-    image: '/site/hero-slide-1.webp',
-  },
-  {
-    eyebrow: 'Direct Carrier Access',
-    title: 'MOVE YOUR GOODS QUICKLY & SECURELY',
-    subtitle:
-      'Connect directly with verified Australian transport fleets — from 1T Utes and Rigid Trucks to B-Doubles and Oversize Heavy Haulage.',
-    image: '/site/hero-slide-2.webp',
-  },
-  {
-    eyebrow: 'Zero Broker Friction',
-    title: 'FREIGHT WITHOUT THE FRICTION',
-    subtitle:
-      'Replace spreadsheets, phone tag, and opaque broker markups with one digital workflow from booking to Sign-on-Glass POD.',
-    image: '/site/hero-slide-3.webp',
-  },
-  {
-    eyebrow: 'Marketplace + Fleet Management',
-    title: 'ONE CONNECTED FREIGHT ECOSYSTEM',
-    subtitle:
-      'Built for corporate senders and transport companies alike — uniting live load matching, compliance tracking, and fleet analytics.',
-    image: '/site/hero-slide-4.webp',
-  },
-] as const;
-
-const CAPABILITIES = [
-  {
-    title: 'Smart Carrier Matching',
-    desc: 'Match every consignment to the right heavy-vehicle class, load capability, and corridor automatically.',
-  },
-  {
-    title: 'Transparent Bidding',
-    desc: 'Compare itemised inc-GST bids from vetted carriers side by side with zero hidden brokerage markups.',
-  },
-  {
-    title: 'Live GPS Tracking',
-    desc: 'Real-time milestone updates, approaching-arrival alerts, and clear visibility from pickup to delivery.',
-  },
-  {
-    title: 'Protected Upfront Payments',
-    desc: 'Sender funds are secured upfront via Stripe before dispatch and released cleanly upon digital POD.',
-  },
-  {
-    title: 'Document & Compliance Hub',
-    desc: 'Centralised ABN, RWC, COI, and driver licence verification keeping every trip audit-ready.',
-  },
-];
 
 type LandingPageProps = {
   locale: AppLocale;
@@ -90,25 +16,37 @@ type LandingPageProps = {
 
 export function LandingPage({ locale, portalUrl }: LandingPageProps) {
   const prefix = `/${locale}`;
+  const site = getSiteCopy(locale);
+  const L = site.landing;
+
   const [slideIdx, setSlideIdx] = useState(0);
+  const [industryIdx, setIndustryIdx] = useState(0);
   const [selectedVehicle, setSelectedVehicle] = useState(VEHICLE_CLASSES[0]);
   const [opsTab, setOpsTab] = useState<'shippers' | 'carriers'>('shippers');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+      setSlideIdx((prev) => (prev + 1) % L.heroSlides.length);
     }, 6500);
     return () => clearInterval(timer);
-  }, []);
+  }, [L.heroSlides.length]);
 
-  const currentSlide = HERO_SLIDES[slideIdx];
+  const currentSlide = L.heroSlides[slideIdx];
+  const visibleIndustries = [
+    L.industries[industryIdx % L.industries.length],
+    L.industries[(industryIdx + 1) % L.industries.length],
+    L.industries[(industryIdx + 2) % L.industries.length],
+  ];
 
   return (
     <>
-      {/* 1. HERO CAROUSEL */}
-      <section id="home" className="relative min-h-[600px] overflow-hidden bg-[#020E28] text-white lg:min-h-[680px]">
-        {HERO_SLIDES.map((slide, idx) => (
+      {/* 1. FULL-BLEED HERO CAROUSEL WITH STEPPED CORNER CONTROL */}
+      <section
+        id="home"
+        className="relative min-h-[620px] overflow-hidden bg-[#020E28] text-white lg:min-h-[720px]"
+      >
+        {L.heroSlides.map((slide, idx) => (
           <div
             key={slide.image}
             className={`absolute inset-0 transition-opacity duration-700 ${
@@ -127,16 +65,16 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
           </div>
         ))}
 
-        {/* Subtle ghost watermark matching reference hero */}
+        {/* Giant ghost watermark */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none overflow-hidden text-center font-display text-[20vw] font-extrabold uppercase leading-none tracking-tighter text-white/[0.04]"
+          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none overflow-hidden text-center font-display text-[20vw] font-extrabold uppercase leading-none tracking-tighter text-white/[0.045]"
         >
           LOGISTICS
         </div>
 
-        <div className="relative mx-auto flex min-h-[600px] max-w-[1280px] flex-col justify-center px-5 py-20 sm:px-6 lg:min-h-[680px]">
-          <div key={slideIdx} className="max-w-3xl animate-hero-fade-up">
+        <div className="relative mx-auto flex min-h-[620px] max-w-[1280px] flex-col justify-center px-5 pb-24 pt-16 sm:px-6 lg:min-h-[720px] lg:pb-28">
+          <div key={`${locale}-${slideIdx}`} className="max-w-3xl animate-hero-fade-up">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#FD5523]/40 bg-[#FD5523]/15 px-3.5 py-1 font-display text-xs font-bold uppercase tracking-widest text-[#FD5523]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#FD5523]" />
               {currentSlide.eyebrow}
@@ -150,78 +88,91 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a
                 href="#contact"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#FD5523] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#FD5523]/30 transition hover:-translate-y-0.5 hover:bg-[#e24717]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#FD5523] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#FD5523]/30 transition hover:-translate-y-0.5 hover:bg-[#e24717]"
               >
-                <span>Book a Load Direct</span>
+                <span>{L.heroPrimaryCta}</span>
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                   <path d="M5 12h14M13 5l7 7-7 7" />
                 </svg>
               </a>
               <a
                 href={portalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
               >
-                <span>Open Portal</span>
+                <span>{L.heroPortalCta}</span>
               </a>
             </div>
           </div>
 
-          {/* Slide controls: dots + prev/next arrows */}
-          <div className="mt-12 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              {HERO_SLIDES.map((s, idx) => (
-                <button
-                  key={s.title}
-                  type="button"
-                  aria-label={`Show slide ${idx + 1}`}
-                  onClick={() => setSlideIdx(idx)}
-                  className={`h-2 rounded-full transition-all ${
-                    idx === slideIdx ? 'w-10 bg-[#FD5523]' : 'w-2.5 bg-white/35 hover:bg-white/60'
-                  }`}
-                />
-              ))}
-            </div>
-            <div className="flex items-center gap-2">
+          <div className="mt-10 flex items-center gap-3">
+            {L.heroSlides.map((s, idx) => (
               <button
+                key={s.image}
                 type="button"
-                aria-label="Previous slide"
-                onClick={() =>
-                  setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
-                }
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition hover:border-[#FD5523] hover:bg-[#FD5523]"
-              >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <path d="M19 12H5M11 19l-7-7 7-7" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                aria-label="Next slide"
-                onClick={() => setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition hover:border-[#FD5523] hover:bg-[#FD5523]"
-              >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <path d="M5 12h14M13 5l7 7-7 7" />
-                </svg>
-              </button>
-            </div>
+                aria-label={`Show slide ${idx + 1}`}
+                onClick={() => setSlideIdx(idx)}
+                className={`h-2 rounded-full transition-all ${
+                  idx === slideIdx ? 'w-10 bg-[#FD5523]' : 'w-2.5 bg-white/35 hover:bg-white/60'
+                }`}
+              />
+            ))}
           </div>
+        </div>
+
+        {/* Bottom-right stepped orange/white corner control block */}
+        <div className="absolute bottom-0 right-0 z-10 flex items-stretch overflow-hidden rounded-tl-3xl shadow-2xl">
+          <div className="flex items-center gap-2 bg-white px-4 py-3.5 text-[#020E28] sm:px-5">
+            <button
+              type="button"
+              aria-label="Previous slide"
+              onClick={() =>
+                setSlideIdx((prev) => (prev - 1 + L.heroSlides.length) % L.heroSlides.length)
+              }
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 text-[#020E28] transition hover:border-[#FD5523] hover:bg-[#FD5523] hover:text-white"
+            >
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M19 12H5M11 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <span className="min-w-[44px] text-center font-display text-xs font-extrabold text-slate-500">
+              0{slideIdx + 1} / 0{L.heroSlides.length}
+            </span>
+            <button
+              type="button"
+              aria-label="Next slide"
+              onClick={() => setSlideIdx((prev) => (prev + 1) % L.heroSlides.length)}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 text-[#020E28] transition hover:border-[#FD5523] hover:bg-[#FD5523] hover:text-white"
+            >
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M5 12h14M13 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+          <a
+            href="#contact"
+            className="hidden items-center gap-2 bg-[#FD5523] px-6 py-3.5 font-display text-sm font-bold text-white transition hover:bg-[#e24717] sm:inline-flex"
+          >
+            <span>{site.nav.bookALoad}</span>
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <path d="M7 17 17 7M7 7h10v10" />
+            </svg>
+          </a>
         </div>
       </section>
 
       {/* ANIMATED MARQUEE TICKER BANNER */}
       <div
         aria-hidden="true"
-        className="overflow-hidden border-y border-slate-200 bg-[#020E28] py-4 text-white"
+        className="overflow-hidden border-y border-white/10 bg-[#020E28] py-4 text-white"
       >
         <div className="clox-marquee-track flex items-center gap-10">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+          {[...L.marquee, ...L.marquee].map((item, idx) => (
             <div key={`${item.text}-${idx}`} className="flex shrink-0 items-center gap-10">
               <span
                 className={`font-display text-lg font-extrabold uppercase tracking-wider sm:text-2xl ${
-                  item.outline ? 'text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.55)]' : 'text-white'
+                  item.outline
+                    ? 'text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.55)]'
+                    : 'text-white'
                 }`}
               >
                 {item.text}
@@ -239,25 +190,25 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
           alt=""
           width={140}
           height={137}
-          className="pointer-events-none absolute -left-6 top-8 hidden opacity-85 lg:block animate-about-float"
+          className="pointer-events-none absolute -left-6 top-8 hidden animate-about-float opacity-85 lg:block"
         />
         <RevealOnScroll className="mx-auto grid max-w-[1280px] items-center gap-12 px-5 sm:px-6 lg:grid-cols-2">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl shadow-lg">
+          <div className="relative pb-10 pr-6 sm:pb-12 sm:pr-12">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl shadow-xl">
               <Image
                 src="/site/about-freight-1.webp"
-                alt="Australian full-load road freight operations"
+                alt={L.aboutTitle}
                 fill
-                sizes="(max-width: 1024px) 50vw, 28vw"
+                sizes="(max-width: 1024px) 100vw, 46vw"
                 className="object-cover"
               />
             </div>
-            <div className="relative mt-8 aspect-[4/5] overflow-hidden rounded-2xl shadow-lg">
+            <div className="absolute bottom-0 right-0 h-40 w-40 overflow-hidden rounded-full border-8 border-white shadow-2xl sm:h-52 sm:w-52">
               <Image
                 src="/site/about-freight-2.webp"
-                alt="Heavy vehicle fleet logistics in Australia"
+                alt="CLOX fleet"
                 fill
-                sizes="(max-width: 1024px) 50vw, 28vw"
+                sizes="208px"
                 className="object-cover"
               />
             </div>
@@ -265,50 +216,43 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
 
           <div>
             <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-[#FD5523]">
-              About CLOX
+              {L.aboutEyebrow}
             </p>
             <h2 className="mt-2 font-display text-3xl font-extrabold text-[#020E28] sm:text-4xl">
-              Australia&apos;s Digital Full-Load Freight Marketplace
+              {L.aboutTitle}
             </h2>
-            <p className="mt-4 leading-relaxed text-slate-600">
-              CLOX modernises commercial road freight across Australia by connecting
-              corporate shippers directly with vetted independent carriers and fleets —
-              backed by transparent pricing, structured compliance, and protected upfront
-              payments.
-            </p>
+            <p className="mt-4 leading-relaxed text-slate-600">{L.aboutBody}</p>
 
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-5">
-                <h3 className="font-display text-base font-bold text-[#020E28]">Our Vision</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  A transparent, connected Australian road-freight network where every full
-                  load moves efficiently with zero middleman friction.
-                </p>
+              <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5">
+                <h3 className="font-display text-base font-bold text-[#020E28]">
+                  {L.visionTitle}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{L.visionBody}</p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-5">
-                <h3 className="font-display text-base font-bold text-[#020E28]">Our Mission</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  Empower senders and transport operators with direct bidding, digital
-                  compliance, live visibility, and reliable settlement.
-                </p>
+              <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5">
+                <h3 className="font-display text-base font-bold text-[#020E28]">
+                  {L.missionTitle}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{L.missionBody}</p>
               </div>
             </div>
 
             <div className="mt-7 flex flex-wrap gap-4">
               <Link
                 href={`${prefix}/about`}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#020E28] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#133A6B]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#020E28] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#133A6B]"
               >
-                <span>Read More About Us</span>
+                <span>{L.readMoreAbout}</span>
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                   <path d="M5 12h14M13 5l7 7-7 7" />
                 </svg>
               </Link>
               <Link
                 href={`${prefix}/how-it-works`}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-5 py-3 text-sm font-semibold text-[#020E28] transition hover:border-[#FD5523] hover:text-[#FD5523]"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-[#020E28] transition hover:border-[#FD5523] hover:text-[#FD5523]"
               >
-                <span>How CLOX Works</span>
+                <span>{L.howCloxWorks}</span>
               </Link>
             </div>
           </div>
@@ -320,42 +264,31 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
         <div className="mx-auto max-w-[1280px] px-5 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
             <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-[#FD5523]">
-              Core Platform
+              {L.offerEyebrow}
             </p>
             <h2 className="mt-2 font-display text-3xl font-extrabold text-[#020E28] sm:text-4xl">
-              What We Offer
+              {L.offerTitle}
             </h2>
-            <p className="mt-3 text-slate-600">
-              Two purpose-built pillars working seamlessly together for Australian freight.
-            </p>
+            <p className="mt-3 text-slate-600">{L.offerSubtitle}</p>
           </div>
 
           <div className="mt-12 grid gap-8 lg:grid-cols-2">
-            <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition hover:shadow-xl">
+            <div className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-8 shadow-sm transition hover:shadow-xl">
               <div>
-                <span className="inline-flex rounded-lg bg-[#FD5523]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#FD5523]">
-                  For Senders &amp; Carriers
+                <span className="inline-flex rounded-full bg-[#FD5523]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#FD5523]">
+                  {L.offerMarketplaceBadge}
                 </span>
                 <h3 className="mt-4 font-display text-2xl font-extrabold text-[#020E28]">
-                  CLOX Marketplace
+                  {L.offerMarketplaceTitle}
                 </h3>
-                <p className="mt-3 leading-relaxed text-slate-600">
-                  Post full-load consignments, compare transparent carrier bids side by side,
-                  lock in Protected Upfront Payments, and track every load to digital POD.
-                </p>
+                <p className="mt-3 leading-relaxed text-slate-600">{L.offerMarketplaceBody}</p>
                 <ul className="mt-5 space-y-2.5 text-sm text-slate-700">
-                  <li className="flex items-center gap-2.5">
-                    <span className="h-2 w-2 rounded-full bg-[#FD5523]" />
-                    Full-load classes from 1T Utes to B-Doubles &amp; Oversize
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <span className="h-2 w-2 rounded-full bg-[#FD5523]" />
-                    Vetted ABN, RWC, and COI compliance checks
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <span className="h-2 w-2 rounded-full bg-[#FD5523]" />
-                    Sign-on-Glass POD &amp; automated Stripe settlement
-                  </li>
+                  {L.offerMarketplaceBullets.map((b) => (
+                    <li key={b} className="flex items-center gap-2.5">
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-[#FD5523]" />
+                      <span>{b}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
               <div className="mt-7">
@@ -363,7 +296,7 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
                   href={`${prefix}/marketplace`}
                   className="inline-flex items-center gap-2 font-semibold text-[#FD5523] transition hover:gap-3"
                 >
-                  <span>Explore Marketplace</span>
+                  <span>{L.offerMarketplaceCta}</span>
                   <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                     <path d="M5 12h14M13 5l7 7-7 7" />
                   </svg>
@@ -371,32 +304,22 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-[#020E28] p-8 text-white shadow-sm transition hover:shadow-xl">
+            <div className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-[#020E28] p-8 text-white shadow-sm transition hover:shadow-xl">
               <div>
-                <span className="inline-flex rounded-lg bg-[#FD5523]/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#FD5523]">
-                  For Transport Companies
+                <span className="inline-flex rounded-full bg-[#FD5523]/20 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#FD5523]">
+                  {L.offerFleetBadge}
                 </span>
                 <h3 className="mt-4 font-display text-2xl font-extrabold text-white">
-                  Fleet Management
+                  {L.offerFleetTitle}
                 </h3>
-                <p className="mt-3 leading-relaxed text-slate-300">
-                  Manage your entire fleet in one centralised workspace — vehicles, GVM/GCM
-                  specs, RWC &amp; COI expiry tracking, driver scheduling, and utilisation
-                  analytics.
-                </p>
+                <p className="mt-3 leading-relaxed text-slate-300">{L.offerFleetBody}</p>
                 <ul className="mt-5 space-y-2.5 text-sm text-slate-200">
-                  <li className="flex items-center gap-2.5">
-                    <span className="h-2 w-2 rounded-full bg-[#FD5523]" />
-                    Centralised vehicle registry with compliance alerts
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <span className="h-2 w-2 rounded-full bg-[#FD5523]" />
-                    Driver hub, licence tracking &amp; availability calendar
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <span className="h-2 w-2 rounded-full bg-[#FD5523]" />
-                    Fleet utilisation, idle-time &amp; margin analytics
-                  </li>
+                  {L.offerFleetBullets.map((b) => (
+                    <li key={b} className="flex items-center gap-2.5">
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-[#FD5523]" />
+                      <span>{b}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
               <div className="mt-7">
@@ -404,7 +327,7 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
                   href={`${prefix}/fleet-management`}
                   className="inline-flex items-center gap-2 font-semibold text-[#FD5523] transition hover:gap-3"
                 >
-                  <span>Explore Fleet Management</span>
+                  <span>{L.offerFleetCta}</span>
                   <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                     <path d="M5 12h14M13 5l7 7-7 7" />
                   </svg>
@@ -415,22 +338,97 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
         </div>
       </section>
 
-      {/* 4. THE RIGHT VEHICLE FOR THE JOB */}
+      {/* 4. DOTTED AUSTRALIA MAP + INDUSTRIES CAROUSEL */}
+      <section id="industries" className="relative overflow-hidden bg-white py-16 lg:py-24">
+        <Image
+          src="/site/map-australia.webp"
+          alt=""
+          width={900}
+          height={823}
+          className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 opacity-15"
+        />
+        <RevealOnScroll className="relative mx-auto max-w-[1280px] px-5 sm:px-6">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-[#FD5523]">
+                {L.industriesEyebrow}
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-extrabold uppercase text-[#020E28] sm:text-4xl">
+                {L.industriesTitle}
+              </h2>
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                aria-label="Previous industry"
+                onClick={() =>
+                  setIndustryIdx((prev) => (prev - 1 + L.industries.length) % L.industries.length)
+                }
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white text-[#020E28] transition hover:border-[#FD5523] hover:bg-[#FD5523] hover:text-white"
+              >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M19 12H5M11 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <span className="min-w-[52px] text-center font-display text-sm font-extrabold text-[#020E28]">
+                0{industryIdx + 1} / 0{L.industries.length}
+              </span>
+              <button
+                type="button"
+                aria-label="Next industry"
+                onClick={() => setIndustryIdx((prev) => (prev + 1) % L.industries.length)}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white text-[#020E28] transition hover:border-[#FD5523] hover:bg-[#FD5523] hover:text-white"
+              >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M5 12h14M13 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {visibleIndustries.map((ind) => (
+              <div
+                key={ind.name}
+                className="group overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
+                  <Image
+                    src={ind.image}
+                    alt={ind.name}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover transition duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute bottom-3 left-3 rounded-full bg-[#020E28]/90 px-3 py-1 text-[11px] font-bold text-[#FD5523]">
+                    {ind.tag}
+                  </span>
+                </div>
+                <div className="p-6">
+                  <h3 className="font-display text-lg font-extrabold text-[#020E28]">
+                    {ind.name}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{ind.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </RevealOnScroll>
+      </section>
+
+      {/* 5. THE RIGHT VEHICLE FOR THE JOB */}
       <section id="Matching" className="bg-[#020E28] py-16 text-white lg:py-24">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-6">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-[#FD5523]">
-                Vehicle Class Matching
+                {L.vehicleEyebrow}
               </p>
               <h2 className="mt-2 font-display text-3xl font-extrabold uppercase text-white sm:text-4xl">
-                The Right Vehicle for the Job
+                {L.vehicleTitle}
               </h2>
             </div>
-            <p className="max-w-md text-sm text-slate-300">
-              Select a vehicle class below to see payload guidelines and ideal full-load use
-              cases supported on CLOX.
-            </p>
+            <p className="max-w-md text-sm text-slate-300">{L.vehicleSub}</p>
           </div>
 
           <div className="mt-8 flex flex-wrap gap-2">
@@ -450,8 +448,8 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
             ))}
           </div>
 
-          <div className="mt-8 grid items-center gap-8 rounded-2xl border border-white/10 bg-[#071738] p-6 sm:p-10 lg:grid-cols-12">
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-white/5 lg:col-span-7">
+          <div className="mt-8 grid items-center gap-8 rounded-3xl border border-white/10 bg-[#071738] p-6 sm:p-10 lg:grid-cols-12">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-white/5 lg:col-span-7">
               <Image
                 src={selectedVehicle.image}
                 alt={selectedVehicle.name}
@@ -461,7 +459,7 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
               />
             </div>
             <div className="lg:col-span-5">
-              <span className="inline-block rounded-md bg-[#FD5523]/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#FD5523]">
+              <span className="inline-block rounded-full bg-[#FD5523]/20 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#FD5523]">
                 {selectedVehicle.badge}
               </span>
               <h3 className="mt-3 font-display text-2xl font-extrabold text-white sm:text-3xl">
@@ -476,15 +474,15 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
               <div className="mt-6 flex flex-wrap gap-3">
                 <a
                   href="#contact"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#FD5523] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e24717]"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#FD5523] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e24717]"
                 >
-                  Book This Vehicle
+                  {L.vehicleBookCta}
                 </a>
                 <Link
                   href={`${prefix}/marketplace#vehicle-classes`}
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
                 >
-                  View All Classes
+                  {L.vehicleViewAllCta}
                 </Link>
               </div>
             </div>
@@ -492,92 +490,120 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
         </div>
       </section>
 
-      {/* 5. INTELLIGENT FREIGHT COORDINATION */}
+      {/* 6. RADIAL PHONE-FRAME CAPABILITIES */}
       <section id="choose" className="bg-white py-16 lg:py-24">
-        <div className="mx-auto grid max-w-[1280px] items-center gap-12 px-5 sm:px-6 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+        <RevealOnScroll className="mx-auto max-w-[1280px] px-5 sm:px-6">
+          <div className="mx-auto max-w-2xl text-center">
             <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-[#FD5523]">
-              Platform Capabilities
+              {L.capEyebrow}
             </p>
             <h2 className="mt-2 font-display text-3xl font-extrabold text-[#020E28] sm:text-4xl">
-              Intelligent Freight Coordination, End to End
+              {L.capTitle}
             </h2>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              {CAPABILITIES.map((cap, i) => (
+          </div>
+
+          <div className="mt-12 grid items-center gap-8 lg:grid-cols-12">
+            <div className="space-y-5 lg:col-span-4">
+              {L.leftCapabilities.map((cap) => (
                 <div
                   key={cap.title}
-                  className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-5 transition hover:border-[#FD5523]/40"
+                  className="relative rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5 shadow-sm transition hover:border-[#FD5523]/50 hover:shadow-md"
                 >
-                  <span className="font-display text-xs font-extrabold text-[#FD5523]">
-                    0{i + 1}
-                  </span>
-                  <h3 className="mt-1.5 font-display text-base font-bold text-[#020E28]">
-                    {cap.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{cap.desc}</p>
+                  <div className="flex items-center gap-2.5">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#FD5523] shadow-[0_0_10px_#FD5523]" />
+                    <h3 className="font-display text-base font-bold text-[#020E28]">{cap.title}</h3>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{cap.desc}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="relative mx-auto aspect-[3/4] w-full max-w-[320px] overflow-hidden rounded-3xl border-4 border-[#020E28] shadow-2xl lg:col-span-4">
+              <Image
+                src="/site/coordination-visual.webp"
+                alt={L.capTitle}
+                fill
+                sizes="320px"
+                className="object-cover"
+              />
+            </div>
+
+            <div className="space-y-5 lg:col-span-4">
+              {L.rightCapabilities.map((cap) => (
+                <div
+                  key={cap.title}
+                  className="relative rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5 shadow-sm transition hover:border-[#FD5523]/50 hover:shadow-md"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#FD5523] shadow-[0_0_10px_#FD5523]" />
+                    <h3 className="font-display text-base font-bold text-[#020E28]">{cap.title}</h3>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{cap.desc}</p>
                 </div>
               ))}
             </div>
           </div>
-          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl shadow-xl lg:col-span-5">
-            <Image
-              src="/site/coordination-visual.webp"
-              alt="CLOX digital freight coordination"
-              fill
-              sizes="(max-width: 1024px) 100vw, 40vw"
-              className="object-cover"
-            />
-          </div>
-        </div>
+        </RevealOnScroll>
       </section>
 
-      {/* 6. PROBLEMS CLOX SOLVES + METRICS BAR */}
-      <section id="why-clox" className="bg-[#ECF0F1]/70 py-16 lg:py-24">
+      {/* 7. PROBLEMS CLOX SOLVES + METRICS BAR */}
+      <section id="why-clox" className="bg-[#020E28] py-16 text-white lg:py-24">
         <RevealOnScroll className="mx-auto max-w-[1280px] px-5 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
             <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-[#FD5523]">
-              Why CLOX
+              {L.whyEyebrow}
             </p>
-            <h2 className="mt-2 font-display text-3xl font-extrabold text-[#020E28] sm:text-4xl">
-              Problems CLOX Solves
+            <h2 className="mt-2 font-display text-3xl font-extrabold text-white sm:text-4xl">
+              {L.whyTitle}
             </h2>
           </div>
 
-          <div className="mt-12 grid gap-8 md:grid-cols-2">
-            <div className="rounded-2xl border border-slate-200 bg-white p-8">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-red-600">
-                ✕ Legacy Freight Coordination
+          <div className="mt-12 grid items-center gap-6 lg:grid-cols-11">
+            <div className="rounded-3xl border border-white/10 bg-[#071738] p-8 lg:col-span-5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-red-400">
+                {L.legacyBadge}
               </span>
-              <h3 className="mt-4 font-display text-xl font-extrabold text-[#020E28]">
-                Manual Data Entry &amp; Fragmented Phone Calls
+              <h3 className="mt-4 font-display text-xl font-extrabold text-white">
+                {L.legacyTitle}
               </h3>
-              <ul className="mt-4 space-y-3 text-sm text-slate-600">
-                <li>• Hours spent chasing phone quotes across disconnected brokers</li>
-                <li>• Opaque margins with unclear carrier pricing and surcharges</li>
-                <li>• Paper dockets, delayed PODs, and 30–60 day payment cycles</li>
-                <li>• Compliance certificates scattered across emails and spreadsheets</li>
+              <ul className="mt-4 space-y-3 text-sm text-slate-300">
+                {L.legacyBullets.map((b) => (
+                  <li key={b}>• {b}</li>
+                ))}
               </ul>
             </div>
 
-            <div className="rounded-2xl border-2 border-[#FD5523] bg-white p-8 shadow-xl shadow-[#FD5523]/10">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FD5523]/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#FD5523]">
-                ✓ The CLOX Solution
+            <div className="flex items-center justify-center py-2 lg:col-span-1">
+              <div className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#FD5523] text-white shadow-[0_0_25px_rgba(253,85,35,0.65)]">
+                <svg
+                  className="h-6 w-6 rotate-90 lg:rotate-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                >
+                  <path d="M5 12h14M13 5l7 7-7 7" />
+                </svg>
+              </div>
+            </div>
+
+            <div className="rounded-3xl border-2 border-[#FD5523] bg-[#0B1E45] p-8 shadow-[0_0_40px_rgba(253,85,35,0.18)] lg:col-span-5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FD5523]/20 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#FD5523]">
+                {L.solutionBadge}
               </span>
-              <h3 className="mt-4 font-display text-xl font-extrabold text-[#020E28]">
-                Data-Driven Insights &amp; Direct Execution
+              <h3 className="mt-4 font-display text-xl font-extrabold text-white">
+                {L.solutionTitle}
               </h3>
-              <ul className="mt-4 space-y-3 text-sm text-slate-700">
-                <li>• One digital load posting broadcast directly to verified fleets</li>
-                <li>• Side-by-side transparent inc-GST carrier bids</li>
-                <li>• Upfront protected payment with instant digital Sign-on-Glass POD</li>
-                <li>• Automated RWC, COI, and driver licence expiry tracking in one hub</li>
+              <ul className="mt-4 space-y-3 text-sm text-slate-100">
+                {L.solutionBullets.map((b) => (
+                  <li key={b}>• {b}</li>
+                ))}
               </ul>
             </div>
           </div>
 
-          {/* Glowing metrics bar matching reference */}
-          <div className="mt-10 grid grid-cols-2 gap-4 rounded-2xl bg-[#020E28] p-6 text-white shadow-xl sm:p-8 lg:grid-cols-4">
-            {METRICS.map((m) => (
+          <div className="mt-10 grid grid-cols-2 gap-4 rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm sm:p-8 lg:grid-cols-4">
+            {L.metrics.map((m) => (
               <div key={m.label} className="text-center">
                 <div className="font-display text-3xl font-extrabold text-[#FD5523] sm:text-4xl">
                   {m.value}
@@ -591,51 +617,51 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
         </RevealOnScroll>
       </section>
 
-      {/* 7. OPERATIONS TABS (FOR SHIPPERS / FOR CARRIERS) */}
-      <section id="operations" className="bg-[#020E28] py-16 text-white lg:py-24">
+      {/* 8. OPERATIONS TABS */}
+      <section id="operations" className="bg-[#ECF0F1]/70 py-16 lg:py-24">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-6">
           <div className="mx-auto max-w-3xl text-center">
             <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-[#FD5523]">
-              Connected Ecosystem
+              {L.opsEyebrow}
             </p>
-            <h2 className="mt-2 font-display text-3xl font-extrabold text-white sm:text-4xl">
-              Replace Manual Freight Coordination With One Digital Platform.
+            <h2 className="mt-2 font-display text-3xl font-extrabold text-[#020E28] sm:text-4xl">
+              {L.opsTitle}
             </h2>
-            <div className="mt-7 inline-flex rounded-xl border border-white/15 bg-white/5 p-1">
+            <div className="mt-7 inline-flex rounded-full border border-slate-300 bg-white p-1.5 shadow-sm">
               <button
                 type="button"
                 onClick={() => setOpsTab('shippers')}
-                className={`rounded-lg px-6 py-2.5 text-sm font-semibold transition ${
+                className={`rounded-full px-6 py-2.5 text-sm font-semibold transition ${
                   opsTab === 'shippers'
-                    ? 'bg-[#FD5523] text-white'
-                    : 'text-slate-300 hover:text-white'
+                    ? 'bg-[#FD5523] text-white shadow'
+                    : 'text-[#020E28] hover:text-[#FD5523]'
                 }`}
               >
-                For Shippers
+                {L.tabShippers}
               </button>
               <button
                 type="button"
                 onClick={() => setOpsTab('carriers')}
-                className={`rounded-lg px-6 py-2.5 text-sm font-semibold transition ${
+                className={`rounded-full px-6 py-2.5 text-sm font-semibold transition ${
                   opsTab === 'carriers'
-                    ? 'bg-[#FD5523] text-white'
-                    : 'text-slate-300 hover:text-white'
+                    ? 'bg-[#FD5523] text-white shadow'
+                    : 'text-[#020E28] hover:text-[#FD5523]'
                 }`}
               >
-                For Carriers
+                {L.tabCarriers}
               </button>
             </div>
           </div>
 
-          <div className="mt-12 grid items-center gap-10 lg:grid-cols-2">
-            <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/10">
+          <div className="mt-12 grid items-center gap-10 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10 lg:grid-cols-2">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-2xl">
               <Image
                 src={
                   opsTab === 'shippers'
                     ? '/site/about-freight-1.webp'
                     : '/site/operations-carrier.webp'
                 }
-                alt={opsTab === 'shippers' ? 'CLOX for corporate shippers' : 'CLOX for transport carriers'}
+                alt={opsTab === 'shippers' ? L.shippersTitle : L.carriersTitle}
                 fill
                 sizes="(max-width: 1024px) 100vw, 48vw"
                 className="object-cover"
@@ -645,49 +671,41 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
             <div>
               {opsTab === 'shippers' ? (
                 <>
-                  <h3 className="font-display text-2xl font-extrabold text-white">
-                    Built for Corporate Senders &amp; Logistics Managers
+                  <h3 className="font-display text-2xl font-extrabold text-[#020E28]">
+                    {L.shippersTitle}
                   </h3>
-                  <p className="mt-3 text-slate-300">
-                    Publish full-load consignments in minutes, compare verified carrier quotes,
-                    and monitor every delivery from pickup to receiver signature.
-                  </p>
-                  <ul className="mt-5 space-y-3 text-sm text-slate-200">
-                    <li>✓ Verified Australian operators with active RWC &amp; COI</li>
-                    <li>✓ Clear inc-GST pricing with no surprise broker fees</li>
-                    <li>✓ Live trip milestones &amp; downloadable digital POD</li>
+                  <p className="mt-3 text-slate-600">{L.shippersBody}</p>
+                  <ul className="mt-5 space-y-3 text-sm text-slate-700">
+                    {L.shippersBullets.map((b) => (
+                      <li key={b}>✓ {b}</li>
+                    ))}
                   </ul>
                 </>
               ) : (
                 <>
-                  <h3 className="font-display text-2xl font-extrabold text-white">
-                    Built for Carriers, Fleets &amp; Owner-Drivers
+                  <h3 className="font-display text-2xl font-extrabold text-[#020E28]">
+                    {L.carriersTitle}
                   </h3>
-                  <p className="mt-3 text-slate-300">
-                    Access verified commercial full loads matching your exact vehicle classes,
-                    reduce empty backloads, and manage your entire fleet in one place.
-                  </p>
-                  <ul className="mt-5 space-y-3 text-sm text-slate-200">
-                    <li>✓ Protected upfront payment — no chasing overdue invoices</li>
-                    <li>✓ Full Fleet Management suite included at launch</li>
-                    <li>✓ Fair vehicle-class rate floors protecting operator margins</li>
+                  <p className="mt-3 text-slate-600">{L.carriersBody}</p>
+                  <ul className="mt-5 space-y-3 text-sm text-slate-700">
+                    {L.carriersBullets.map((b) => (
+                      <li key={b}>✓ {b}</li>
+                    ))}
                   </ul>
                 </>
               )}
               <div className="mt-7 flex flex-wrap gap-3">
                 <a
                   href={portalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#FD5523] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#e24717]"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#FD5523] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#e24717]"
                 >
-                  Open Operations Portal
+                  {L.openOpsPortal}
                 </a>
                 <Link
                   href={`${prefix}/contact#enquiry-form`}
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+                  className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-[#020E28] transition hover:border-[#FD5523] hover:text-[#FD5523]"
                 >
-                  Enquire Now
+                  {L.enquireNow}
                 </Link>
               </div>
             </div>
@@ -695,77 +713,71 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
         </div>
       </section>
 
-      {/* 8. 4-STEP DIGITAL SHIPPING JOURNEY */}
+      {/* 9. 4-STEP DIGITAL SHIPPING JOURNEY */}
       <section id="Journey" className="bg-white py-16 lg:py-24">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
             <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-[#FD5523]">
-              How It Works
+              {L.journeyEyebrow}
             </p>
             <h2 className="mt-2 font-display text-3xl font-extrabold uppercase text-[#020E28] sm:text-4xl">
-              The Digital Shipping Journey
+              {L.journeyTitle}
             </h2>
           </div>
 
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {JOURNEY_STEPS.map((item) => (
-              <div
-                key={item.step}
-                className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-              >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
+          <div className="relative mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-[12%] right-[12%] top-20 hidden border-t-2 border-dashed border-[#FD5523]/40 lg:block"
+            />
+            {L.journeySteps.map((item) => (
+              <div key={item.step} className="group relative flex flex-col items-center text-center">
+                <div className="relative h-36 w-36 overflow-hidden rounded-full border-4 border-white shadow-xl ring-2 ring-[#FD5523]/30 transition duration-500 group-hover:ring-[#FD5523]">
                   <Image
                     src={item.image}
                     alt={item.title}
                     fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    className="object-cover transition duration-500 group-hover:scale-105"
+                    sizes="144px"
+                    className="object-cover transition duration-500 group-hover:scale-110"
                   />
-                  <span className="absolute left-3 top-3 rounded-md bg-[#020E28]/90 px-2.5 py-1 font-display text-xs font-bold text-[#FD5523]">
-                    STEP {item.step}
-                  </span>
                 </div>
-                <div className="p-5">
-                  <h3 className="font-display text-lg font-extrabold text-[#020E28]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-xs font-semibold text-[#FD5523]">{item.subtitle}</p>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                    {item.description}
-                  </p>
-                </div>
+                <span className="mt-4 font-display text-3xl font-extrabold text-transparent [-webkit-text-stroke:1.5px_#FD5523]">
+                  {item.step}
+                </span>
+                <h3 className="mt-1 font-display text-lg font-extrabold text-[#020E28]">
+                  {item.title}
+                </h3>
+                <p className="mt-1 text-xs font-semibold text-[#FD5523]">{item.subtitle}</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.description}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 9. FAQ PREVIEW */}
+      {/* 10. FAQ PREVIEW */}
       <section id="faq" className="bg-[#ECF0F1]/70 py-16 lg:py-24">
         <div className="mx-auto grid max-w-[1280px] items-start gap-12 px-5 sm:px-6 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-[#FD5523]">
-              Common Questions
+              {L.faqEyebrow}
             </p>
             <h2 className="mt-2 font-display text-3xl font-extrabold text-[#020E28] sm:text-4xl">
-              Frequently Asked Questions About Moving Freight With CLOX
+              {L.faqTitle}
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-slate-600">
-              Need more detail on compliance, Protected Upfront Payments, or Fleet
-              Management? Visit our full FAQ or speak directly with our team.
-            </p>
+            <p className="mt-4 text-sm leading-relaxed text-slate-600">{L.faqBody}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 href={`${prefix}/faq`}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#020E28] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#133A6B]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#020E28] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#133A6B]"
               >
-                View All FAQs
+                {L.viewAllFaqs}
               </Link>
               <a
                 href={SITE_CONTACT.phoneHref}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-[#020E28] transition hover:border-[#FD5523] hover:text-[#FD5523]"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-[#020E28] transition hover:border-[#FD5523] hover:text-[#FD5523]"
               >
-                Call {SITE_CONTACT.phoneDisplay}
+                {site.nav.callUs}: {SITE_CONTACT.phoneDisplay}
               </a>
             </div>
             <div className="relative mt-8 hidden aspect-[4/3] w-72 overflow-hidden rounded-2xl lg:block">
@@ -780,12 +792,12 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
           </div>
 
           <div className="space-y-3 lg:col-span-7">
-            {FAQ_ITEMS.slice(0, 5).map((item, idx) => {
+            {L.faqs.slice(0, 5).map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
                 <div
                   key={item.question}
-                  className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
                 >
                   <button
                     type="button"
@@ -810,24 +822,21 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
         </div>
       </section>
 
-      {/* 10. INLINE CONTACT / BOOK-A-LOAD SECTION */}
+      {/* 11. INLINE CONTACT / BOOK-A-LOAD SECTION */}
       <section id="contact" className="bg-white py-16 lg:py-24">
         <div className="mx-auto grid max-w-[1280px] gap-12 px-5 sm:px-6 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-[#FD5523]">
-              Start Moving Freight
+              {L.contactEyebrow}
             </p>
             <h2 className="mt-2 font-display text-3xl font-extrabold text-[#020E28] sm:text-4xl">
-              Book a Load or Talk to the CLOX Team
+              {L.contactTitle}
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-slate-600">
-              Tell us about your upcoming consignment, fleet onboarding, or enterprise
-              logistics requirements. Our Australian team responds within one business day.
-            </p>
-            <div className="mt-6 space-y-3 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 text-sm">
+            <p className="mt-4 text-sm leading-relaxed text-slate-600">{L.contactBody}</p>
+            <div className="mt-6 space-y-3 rounded-3xl border border-slate-200 bg-[#F8FAFC] p-6 text-sm">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Phone
+                  {L.phoneLabel}
                 </div>
                 <a href={SITE_CONTACT.phoneHref} className="font-bold text-[#020E28] hover:text-[#FD5523]">
                   {SITE_CONTACT.phoneDisplay}
@@ -835,7 +844,7 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
               </div>
               <div>
                 <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Email
+                  {L.emailLabel}
                 </div>
                 <a href={SITE_CONTACT.emailHref} className="font-bold text-[#020E28] hover:text-[#FD5523]">
                   {SITE_CONTACT.email}
@@ -843,14 +852,14 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
               </div>
               <div>
                 <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Hours
+                  {L.hoursLabel}
                 </div>
                 <div className="text-slate-700">{SITE_CONTACT.hours}</div>
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 sm:p-8 lg:col-span-7">
+          <div className="rounded-3xl border border-slate-200 bg-[#F8FAFC] p-6 sm:p-8 lg:col-span-7">
             <ContactEnquiryForm locale={locale} />
           </div>
         </div>

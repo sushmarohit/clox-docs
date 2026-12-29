@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getHomeCopy } from '@/components/home/copy';
-import { SiteShell } from '@/components/site/site-shell';
-import { LandingPage } from '@/components/site/landing-page';
-import { getPortalLoginUrl } from '@/components/site/site-config';
+import { CloxTemplatePage } from '@/components/site/clox-template-page';
+import { renderSiteTemplate } from '@/components/site/load-template';
 import { isAppLocale, type AppLocale } from '@/locales';
 import { buildFaqJsonLd, buildJsonLd, buildPageMetadata } from '@/lib/seo';
 
@@ -28,7 +27,7 @@ export default async function Page({
   const copy = getHomeCopy(locale);
   const jsonLd = buildJsonLd(locale, 'home');
   const faqLd = buildFaqJsonLd(locale, copy.faq);
-  const portalUrl = getPortalLoginUrl();
+  const html = renderSiteTemplate('home', locale);
 
   return (
     <>
@@ -40,9 +39,7 @@ export default async function Page({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
       />
-      <SiteShell locale={locale}>
-        <LandingPage locale={locale} portalUrl={portalUrl} />
-      </SiteShell>
+      <CloxTemplatePage html={html} locale={locale} pageKey="home" />
     </>
   );
 }
