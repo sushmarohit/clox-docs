@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { HomePage } from '@/components/home-page';
 import { getHomeCopy } from '@/components/home/copy';
+import { SiteShell } from '@/components/site/site-shell';
+import { LandingPage } from '@/components/site/landing-page';
+import { getPortalLoginUrl } from '@/components/site/site-config';
 import { isAppLocale, type AppLocale } from '@/locales';
 import { buildFaqJsonLd, buildJsonLd, buildPageMetadata } from '@/lib/seo';
 
@@ -26,6 +28,7 @@ export default async function Page({
   const copy = getHomeCopy(locale);
   const jsonLd = buildJsonLd(locale, 'home');
   const faqLd = buildFaqJsonLd(locale, copy.faq);
+  const portalUrl = getPortalLoginUrl();
 
   return (
     <>
@@ -37,7 +40,9 @@ export default async function Page({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
       />
-      <HomePage />
+      <SiteShell locale={locale}>
+        <LandingPage locale={locale} portalUrl={portalUrl} />
+      </SiteShell>
     </>
   );
 }

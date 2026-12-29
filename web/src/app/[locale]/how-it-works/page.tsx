@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getHomeCopy } from '@/components/home/copy';
-import { PublicShell } from '@/components/public-shell';
+import { PageHero, SiteShell } from '@/components/site/site-shell';
+import { getPortalLoginUrl, JOURNEY_STEPS } from '@/components/site/site-config';
 import { getDictionary, isAppLocale, type AppLocale } from '@/locales';
 import { buildHowToJsonLd, buildJsonLd, buildPageMetadata } from '@/lib/seo';
 
@@ -24,8 +26,10 @@ export default async function HowItWorksPage({
   const { locale: raw } = await params;
   if (!isAppLocale(raw)) notFound();
   const locale = raw as AppLocale;
+  const prefix = `/${locale}`;
   const t = getDictionary(locale);
   const copy = getHomeCopy(locale);
+  const portalUrl = getPortalLoginUrl();
   const jsonLd = buildJsonLd(locale, 'howItWorks');
   const howToLd = buildHowToJsonLd(locale, {
     name: copy.journeyTitle,
@@ -46,72 +50,94 @@ export default async function HowItWorksPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(howToLd) }}
       />
-      <PublicShell>
-        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-white/60">
-          <ol className="flex flex-wrap items-center gap-2">
-            <li>
-              <Link href={`/${locale}`} className="hover:text-clox-orange hover:underline">
-                CLOX
-              </Link>
-            </li>
-            <li aria-hidden>/</li>
-            <li className="text-white/90">{t.howItWorksPage.title}</li>
-          </ol>
-        </nav>
+      <SiteShell locale={locale}>
+        <PageHero
+          eyebrow="Four-Step Digital Workflow"
+          title={t.howItWorksPage.title}
+          subtitle={t.howItWorksPage.intro}
+          imageSrc="/site/hero-slide-3.webp"
+          locale={locale}
+          breadcrumb={t.howItWorksPage.title}
+          ctaLabel="Book a Load"
+          ctaHref={`${prefix}/contact#enquiry-form`}
+        />
 
-        <article className="mx-auto max-w-3xl">
-          <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            {t.howItWorksPage.title}
-          </h1>
-          <p className="mt-4 text-base leading-7 text-white/80 sm:text-lg">
-            {t.howItWorksPage.intro}
-          </p>
-          <p className="mt-3 text-sm leading-6 text-white/55">{t.howItWorksPage.subtitle}</p>
+        <section className="bg-white py-16 lg:py-24">
+          <div className="mx-auto max-w-[1280px] px-5 sm:px-6">
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-[#FD5523]">
+                The Simple Four-Step Process
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-extrabold text-[#020E28] sm:text-4xl">
+                {copy.journeyTitle}
+              </h2>
+              <p className="mt-3 text-slate-600">{copy.journeySub}</p>
+            </div>
 
-          <h2 className="mt-10 text-xl font-bold text-clox-orange sm:text-2xl">
-            {copy.journeyTitle}
-          </h2>
-          <p className="mt-2 text-sm font-medium text-white/70">{copy.journeySub}</p>
+            <div className="mt-12 grid gap-8 md:grid-cols-2">
+              {copy.steps.map(([name, subtitle, text], index) => {
+                const img = JOURNEY_STEPS[index]?.image ?? '/landing/journey-enter-details.webp';
+                return (
+                  <div
+                    key={name}
+                    id={`step-${index + 1}`}
+                    className="overflow-hidden rounded-2xl border border-slate-200 bg-[#F8FAFC] shadow-sm"
+                  >
+                    <div className="relative aspect-[16/9] w-full bg-slate-200">
+                      <Image
+                        src={img}
+                        alt={name}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 48vw"
+                        className="object-cover"
+                      />
+                      <span className="absolute left-4 top-4 rounded-md bg-[#020E28]/90 px-3 py-1 font-display text-xs font-bold text-[#FD5523]">
+                        STEP 0{index + 1}
+                      </span>
+                    </div>
+                    <div className="p-6">
+                      <h3 className="font-display text-xl font-extrabold text-[#020E28]">
+                        {name}
+                      </h3>
+                      <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-[#FD5523]">
+                        {subtitle}
+                      </p>
+                      <p className="mt-3 text-sm leading-relaxed text-slate-600">{text}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
 
-          <ol className="mt-8 space-y-8">
-            {copy.steps.map(([name, subtitle, text], index) => (
-              <li
-                key={name}
-                id={`step-${index + 1}`}
-                className="scroll-mt-28 border-l-2 border-clox-orange/70 pl-5"
-              >
-                <p className="text-xs font-bold uppercase tracking-wider text-clox-orange">
-                  {index + 1}
+            <div className="mt-14 flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-[#020E28] p-8 text-white">
+              <div>
+                <h2 className="font-display text-2xl font-extrabold">
+                  Ready to move full-load freight across Australia?
+                </h2>
+                <p className="mt-1 text-sm text-slate-300">
+                  Post a load via the portal or speak with our team to onboard your fleet.
                 </p>
-                <h3 className="mt-1 text-lg font-semibold text-white sm:text-xl">{name}</h3>
-                <p className="mt-1 text-sm font-medium text-white/70">{subtitle}</p>
-                <p className="mt-2 text-base leading-7 text-white/75">{text}</p>
-              </li>
-            ))}
-          </ol>
-
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Link
-              href={`/${locale}/registry`}
-              className="clox-btn-primary px-6 py-3 text-sm sm:text-base"
-            >
-              {t.howItWorksPage.ctaRegistry}
-            </Link>
-            <Link
-              href={`/${locale}/faq`}
-              className="inline-flex items-center justify-center rounded-full border border-white/40 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10 sm:text-base"
-            >
-              {t.faqPage.title}
-            </Link>
-            <Link
-              href={`/${locale}`}
-              className="inline-flex items-center justify-center rounded-full border border-white/40 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10 sm:text-base"
-            >
-              {t.howItWorksPage.backHome}
-            </Link>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href={portalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-lg bg-[#FD5523] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#e24717]"
+                >
+                  Open Operations Portal
+                </a>
+                <Link
+                  href={`${prefix}/registry`}
+                  className="rounded-lg border border-white/25 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+                >
+                  {t.howItWorksPage.ctaRegistry}
+                </Link>
+              </div>
+            </div>
           </div>
-        </article>
-      </PublicShell>
+        </section>
+      </SiteShell>
     </>
   );
 }

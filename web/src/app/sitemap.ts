@@ -1,13 +1,17 @@
 import type { MetadataRoute } from 'next';
-import { getSiteUrl } from '@/lib/env';
+import { getSiteUrl, isStagingNoindex } from '@/lib/env';
 import { supportedLocales } from '@/locales';
 
 /** Public indexable paths — Partner EOI / investors are noindex / robots-disallowed. */
 const paths = [
   '',
-  '/registry',
-  '/faq',
+  '/about',
+  '/marketplace',
+  '/fleet-management',
   '/how-it-works',
+  '/faq',
+  '/contact',
+  '/registry',
   '/fair-pricing',
   '/privacy',
   '/terms',
@@ -15,15 +19,22 @@ const paths = [
 
 const pathPriority: Record<(typeof paths)[number], number> = {
   '': 1,
-  '/registry': 0.9,
-  '/faq': 0.85,
+  '/about': 0.85,
+  '/marketplace': 0.9,
+  '/fleet-management': 0.85,
   '/how-it-works': 0.85,
+  '/faq': 0.8,
+  '/contact': 0.8,
+  '/registry': 0.85,
   '/fair-pricing': 0.7,
-  '/privacy': 0.5,
-  '/terms': 0.5,
+  '/privacy': 0.4,
+  '/terms': 0.4,
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  if (isStagingNoindex()) {
+    return [];
+  }
   const siteUrl = getSiteUrl();
   const lastModified = new Date();
 

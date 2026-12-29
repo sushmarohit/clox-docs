@@ -119,6 +119,31 @@
     animation: matching-marquee 40s linear infinite;
   }
 
+  .clox-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: clox-site-marquee 32s linear infinite;
+  }
+
+  .clox-marquee-track:hover {
+    animation-play-state: paused;
+  }
+
+  @keyframes clox-site-marquee {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .clox-marquee-track {
+      animation: none;
+    }
+  }
+
   .matching-marquee:hover .matching-marquee-track {
     animation-play-state: paused;
   }

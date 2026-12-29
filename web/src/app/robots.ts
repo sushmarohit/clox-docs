@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { getSiteUrl } from '@/lib/env';
+import { getSiteUrl, isStagingNoindex } from '@/lib/env';
 
 /**
  * SEO + AEO/GEO crawl policy:
@@ -47,6 +47,11 @@ const aiUserAgents = [
 ];
 
 export default function robots(): MetadataRoute.Robots {
+  if (isStagingNoindex()) {
+    return {
+      rules: [{ userAgent: '*', disallow: '/' }],
+    };
+  }
   const siteUrl = getSiteUrl();
   return {
     rules: [

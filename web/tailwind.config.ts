@@ -11,13 +11,29 @@ const config: Config = {
       colors: {
         clox: {
           navy: '#0A1F3C',
-          orange: '#FF560E',
+          dark: '#020E28',
+          orange: '#FD5523',
           blue: '#133A6B',
           surface: '#F8FAFC',
+          shade: '#ECF0F1',
           ink: '#2C3E50',
         },
       },
       fontFamily: {
+        display: [
+          'var(--font-rethink-sans)',
+          'var(--font-poppins)',
+          'var(--font-noto-devanagari)',
+          'var(--font-noto-gurmukhi)',
+          'sans-serif',
+        ],
+        body: [
+          'var(--font-dm-sans)',
+          'var(--font-poppins)',
+          'var(--font-noto-devanagari)',
+          'var(--font-noto-gurmukhi)',
+          'sans-serif',
+        ],
         sans: [
           'var(--font-poppins)',
           'var(--font-noto-devanagari)',

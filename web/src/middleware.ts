@@ -4,14 +4,31 @@ import { defaultLocale, isAppLocale } from '@/locales';
 const PUBLIC_FILE = /\.[^/]+$/;
 const LEGACY_PATHS = new Set([
   '/',
+  '/about',
+  '/marketplace',
+  '/fleet-management',
+  '/contact',
   '/registry',
   '/partner/eoi',
   '/investors',
+  '/fair-pricing',
   '/privacy',
   '/terms',
   '/faq',
   '/how-it-works',
 ]);
+
+const HTML_REDIRECTS: Record<string, string> = {
+  '/index.html': `/${defaultLocale}`,
+  '/about.html': `/${defaultLocale}/about`,
+  '/marketplace.html': `/${defaultLocale}/marketplace`,
+  '/fleet-management.html': `/${defaultLocale}/fleet-management`,
+  '/how-it-works.html': `/${defaultLocale}/how-it-works`,
+  '/faq.html': `/${defaultLocale}/faq`,
+  '/contact.html': `/${defaultLocale}/contact`,
+  '/privacy.html': `/${defaultLocale}/privacy`,
+  '/terms.html': `/${defaultLocale}/terms`,
+};
 
 const PASSTHROUGH = new Set([
   '/robots.txt',
@@ -30,6 +47,12 @@ function withLocaleHeader(response: NextResponse, locale: string) {
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (pathname in HTML_REDIRECTS) {
+    const url = request.nextUrl.clone();
+    url.pathname = HTML_REDIRECTS[pathname];
+    return withLocaleHeader(NextResponse.redirect(url, 308), defaultLocale);
+  }
 
   if (
     pathname.startsWith('/api') ||

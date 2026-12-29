@@ -1,10 +1,30 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { headers } from 'next/headers';
-import { Noto_Sans_Devanagari, Noto_Sans_Gurmukhi, Poppins } from 'next/font/google';
+import {
+  DM_Sans,
+  Noto_Sans_Devanagari,
+  Noto_Sans_Gurmukhi,
+  Poppins,
+  Rethink_Sans,
+} from 'next/font/google';
 import { isAppLocale } from '@/locales';
-import { getAppName, getSiteUrl } from '@/lib/env';
+import { getAppName, getSiteUrl, isStagingNoindex } from '@/lib/env';
 import './globals.css';
+
+const dmSans = DM_Sans({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-dm-sans',
+  display: 'swap',
+});
+
+const rethinkSans = Rethink_Sans({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-rethink-sans',
+  display: 'swap',
+});
 
 const poppins = Poppins({
   subsets: ['latin', 'latin-ext'],
@@ -65,6 +85,15 @@ export const metadata: Metadata = {
     'llms-full-txt': '/llms-full.txt',
     'ai-txt': '/ai.txt',
   },
+  ...(isStagingNoindex()
+    ? {
+        robots: {
+          index: false,
+          follow: false,
+          googleBot: { index: false, follow: false },
+        },
+      }
+    : {}),
   ...(process.env.GOOGLE_SITE_VERIFICATION || process.env.BING_SITE_VERIFICATION
     ? {
         verification: {
@@ -94,7 +123,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html
       lang={lang}
       suppressHydrationWarning
-      className={`${poppins.variable} ${notoDevanagari.variable} ${notoGurmukhi.variable}`}
+      className={`${dmSans.variable} ${rethinkSans.variable} ${poppins.variable} ${notoDevanagari.variable} ${notoGurmukhi.variable}`}
     >
       <body className="font-sans antialiased">{children}</body>
     </html>
