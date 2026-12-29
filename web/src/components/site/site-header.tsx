@@ -90,13 +90,6 @@ export function SiteHeader({ locale, portalUrl }: SiteHeaderProps) {
             <span className="text-slate-400">{SITE_CONTACT.location}</span>
           </div>
           <div className="flex items-center gap-4">
-            <Link
-              href={`${prefix}/registry`}
-              className="text-slate-300 transition hover:text-white"
-            >
-              Early Access Registry
-            </Link>
-            <span className="text-white/20">|</span>
             <LanguageSwitcher />
           </div>
         </div>

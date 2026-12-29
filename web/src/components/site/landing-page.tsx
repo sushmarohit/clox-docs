@@ -684,10 +684,10 @@ export function LandingPage({ locale, portalUrl }: LandingPageProps) {
                   Open Operations Portal
                 </a>
                 <Link
-                  href={`${prefix}/registry`}
+                  href={`${prefix}/contact#enquiry-form`}
                   className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
                 >
-                  Join Early Access Registry
+                  Enquire Now
                 </Link>
               </div>
             </div>

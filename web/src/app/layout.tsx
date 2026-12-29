@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     template: `%s | ${appName}`,
   },
   description:
-    'CLOX is Australia’s digital full-load freight marketplace (pre-launch) — transparent bidding, vetted carriers, and Protected Upfront Payments. Register early for priority access.',
+    'CLOX is Australia’s digital full-load freight marketplace — transparent carrier bidding, vetted heavy-vehicle operators, Fleet Management, and Protected Upfront Payments.',
   applicationName: appName,
   authors: [{ name: 'Achieve Global Enterprises Pty Ltd', url: siteUrl }],
   creator: appName,

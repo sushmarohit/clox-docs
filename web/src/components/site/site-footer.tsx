@@ -139,18 +139,8 @@ export function SiteFooter({ locale, portalUrl }: SiteFooterProps) {
                   </Link>
                 </li>
                 <li>
-                  <Link href={`${prefix}/registry`} className="transition hover:text-[#FD5523]">
-                    Early Access Registry
-                  </Link>
-                </li>
-                <li>
                   <Link href={`${prefix}/partner/eoi`} className="transition hover:text-[#FD5523]">
-                    Partner EOI
-                  </Link>
-                </li>
-                <li>
-                  <Link href={`${prefix}/investors`} className="transition hover:text-[#FD5523]">
-                    Investors
+                    Partner With Us
                   </Link>
                 </li>
               </ul>
