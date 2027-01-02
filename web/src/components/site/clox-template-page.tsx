@@ -116,8 +116,16 @@ export function CloxTemplatePage({ html, locale, pageKey }: CloxTemplatePageProp
           : rawRole.includes('general')
             ? 'general'
             : 'sender';
+      const freightType = getVal('ftype', 'freightType');
+      const routeOrWeight = getVal('weight', 'wight', 'route');
+      const baseMsg = getVal('message', 'details', 'notes', 'enquiry', 'comments');
+      const structuredParts = [
+        freightType ? `Freight Type: ${freightType}` : '',
+        routeOrWeight ? `Route / Weight: ${routeOrWeight}` : '',
+        baseMsg,
+      ].filter(Boolean);
       const message =
-        getVal('message', 'details', 'notes', 'enquiry', 'comments') ||
+        structuredParts.join(' | ') ||
         `Website enquiry from ${fullName} (${email})`;
 
       const statusEl =
